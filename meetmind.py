@@ -2,6 +2,8 @@
 import os
 from typing import List, Literal
 
+import streamlit as st
+
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
@@ -21,11 +23,20 @@ from langchain_core.runnables import (
 
 load_dotenv()
 
+# First, check local .env file
 api_key = os.getenv("GOOGLE_API_KEY")
+
+# If not found, check Streamlit Cloud Secrets
+if not api_key:
+    try:
+        api_key = st.secrets["GOOGLE_API_KEY"]
+    except Exception:
+        api_key = None
 
 if not api_key:
     raise ValueError(
-        "Google API key not found. Please configure it in your .env file."
+        "Google API key not found. Configure GOOGLE_API_KEY "
+        "in your .env file or Streamlit Cloud Secrets."
     )
 
 # ---------------------------------
@@ -210,4 +221,3 @@ def process_meeting_notes(notes):
 
 
 print("MeetMind AI engine loaded successfully!")
-
